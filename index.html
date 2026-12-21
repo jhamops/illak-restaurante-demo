@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ILLAK Restaurante · demo</title>
+<meta name="description" content="Demo de ILLAK para restaurantes: salón con mesas, pedido del mozo, comandas a cocina, cobro en caja y el resumen del día.">
+<meta name="theme-color" content="#0f5c52">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/estilos.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="#salon"><span class="logo" aria-hidden="true">LS</span><span><b>La Sazón</b><small>ILLAK Restaurante · demo</small></span></a>
+  <nav class="menu" aria-label="Secciones">
+    <a href="#salon" data-sec="salon"><span class="ico" aria-hidden="true">▦</span>Salón</a>
+    <a href="#cocina" data-sec="cocina"><span class="ico" aria-hidden="true">♨</span>Cocina<i id="nCocina" class="globo" hidden></i></a>
+    <a href="#caja" data-sec="caja"><span class="ico" aria-hidden="true">S/</span>Caja<i id="nCaja" class="globo" hidden></i></a>
+    <a href="#dia" data-sec="dia"><span class="ico" aria-hidden="true">▤</span>El día</a>
+  </nav>
+</header>
+<main id="vista" tabindex="-1">
+  <p class="cargando">Cargando el salón…</p>
+</main>
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+<div id="capa" class="capa" hidden><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlgTitulo" id="dialogo"></div></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
