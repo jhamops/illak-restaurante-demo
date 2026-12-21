@@ -1,20 +1,29 @@
 # ILLAK Restaurante · demo
 
-Demo para mostrarle a un restaurante cómo trabajaría con ILLAK: el salón con sus mesas, el pedido que toma el mozo, la comanda que sale a cocina, el cobro en caja y el resumen del día.
+Demo para mostrarle a un restaurante cómo trabajaría con ILLAK, de la mesa a la boleta. **Cada aparato abre su propio perfil y ve solo lo suyo.**
 
-**Es una demo.** El restaurante («La Sazón»), la carta, los precios y las cuentas son de ejemplo. No se conecta con ILLAK ni con SUNAT: los comprobantes dicen «Comprobante de demo». Lo que se hace se guarda solo en el navegador que la abre, y «Volver a empezar la demo» (en El día) la deja como al principio.
+**Es una demo.** El restaurante («La Sazón»), la carta, los precios y las cuentas son de ejemplo. No se conecta con ILLAK ni con SUNAT: los comprobantes dicen «Comprobante de demo».
 
-## Lo que se puede hacer
+## Los perfiles
 
-| Pantalla | Quién la usa | Qué hace |
-|---|---|---|
-| **Salón** | Mozo y dueño | Las mesas con su estado (libre, comiendo, pide la cuenta), cuánto tiempo llevan y cuánto van consumiendo. Tocar una mesa abre su pedido. «Editar mi salón» agrega, quita y renombra mesas y les cambia las sillas. |
-| **Pedido de la mesa** | Mozo | Carta por grupos (menú del día, carta, bebidas), cantidades y notas («sin cebolla», «poco ají», «helada»). «Mandar a cocina» manda **solo lo nuevo**; lo que ya salió no se puede cambiar desde aquí. «Pide la cuenta» la pasa a Caja. |
-| **Cocina** | Cocina | Las comandas por orden de llegada, con el tiempo de espera en color (verde, ámbar, rojo). «Ya salió» la saca de la lista, con DESHACER. |
-| **Caja** | Cajero | Mesas por cobrar (primero las que piden la cuenta), precuenta, dividir en partes iguales sin perder céntimos, EFECTIVO / YAPE / TARJETA con vuelto, y boleta, factura (pide RUC y razón social) o nota de venta. Cobrar libera la mesa. |
-| **El día** | Dueño | Lo vendido, cuentas cobradas, promedio por cuenta, lo que está en mesas sin cobrar, cómo pagaron, lo más pedido y cada comprobante. |
+| Perfil | Dirección | Qué hace | Qué no hace |
+|---|---|---|---|
+| **Tablet de pedidos** | `#tablet` | La comparten los mozos. Mesas, para llevar y delivery; el menú pide elegir entrada y segundo; notas; manda a cocina solo lo nuevo; pide la cuenta (con qué paga, entre cuántos, boleta o factura); cambia o junta mesas; confirma lo que piden desde el celular. | No cobra, no ve lo vendido, no quita lo ya mandado |
+| **Caja** | `#caja` | Ahí salen la comanda y la precuenta (Papeles). Cobra todo junto, en partes iguales, cada uno lo suyo u otro monto, mezclando EFECTIVO, YAPE y TARJETA. Quita un plato ya mandado, con motivo. Marca lo que se acabó. | No ve el resumen del dueño |
+| **Dueño** | `#dueno` | Lo vendido, lo que falta cobrar, lo que se quitó y por qué; la carta con sus precios; las mesas. | |
+| **Cocina** | `#cocina` | Opcional, solo si hay pantalla: qué preparar y cuánto espera; avisa a la tablet cuando está listo. | |
+| **Celular del cliente** | `#cliente` | El código QR de la mesa: ve la carta, pide, llama al mozo o pide la cuenta. | Nada va a cocina sin que el mozo confirme |
 
-En celular el menú queda abajo y el pedido tiene una barra fija con el total y «Mandar a cocina». Respeta el tema claro u oscuro del aparato.
+Los perfiles de la demo no piden clave: se cambian con «Cambiar perfil».
+
+## ¿Se ven entre aparatos?
+
+- **Dos ventanas del mismo navegador:** sí, al instante. «Ver la tablet y la caja lado a lado» lo muestra en una sola compu.
+- **Aparatos distintos (tablet y compu):** esta versión pública **no**, porque son archivos sin servidor. Sí en la versión privada de claude.ai, que tiene una base compartida, abierta en los dos aparatos con la misma cuenta.
+
+## Imprimir
+
+En la versión pública, Caja → Papeles → «Imprime solo» hace que esa compu imprima cada comanda y precuenta que llega. Chrome muestra su ventana de impresión, salvo que se abra con `--kiosk-printing`.
 
 ## Abrirla
 
@@ -33,31 +42,18 @@ En el repositorio: **Settings → Pages → Build and deployment → Deploy from
 
 ## Cómo está hecha
 
-- `index.html`: la cáscara (barra, menú, avisos, diálogo).
-- `src/logica.js`: todas las reglas, sin pantalla. La plata va en **céntimos enteros**: nunca un `0.1 + 0.2`.
-- `src/app.js`: las pantallas. Cada una se dibuja según el `#nombre` de la dirección (`#salon`, `#mesa-m7`, `#cocina`, `#caja`, `#caja-m3`, `#dia`, `#editar`), así el botón «atrás» del celular funciona.
-- `src/estilos.css`: colores con variables y `light-dark()` para los dos temas.
+- `src/logica.js`: las reglas, sin pantalla. La plata va en céntimos enteros.
+- `src/almacen.js`: guarda los **pasos** («agregar lomo a la mesa 2»), no el estado, y lo vuelve a armar repitiéndolos en orden. Por eso dos aparatos trabajan a la vez sin pisarse y DESHACER quita un solo paso. A las 8 horas sin uso, la demo empieza de nuevo.
+- `src/app.js`: las pantallas y los perfiles.
+- `src/estilos.css`: tema claro y oscuro, celular, tablet y compu.
 
 ## Pruebas
 
-```bash
-npm test
-```
-
-14 pruebas de las reglas (`test/logica.test.js`), con el `node:test` que trae Node 18 o más nuevo:
-
-- la comanda lleva solo lo nuevo, y mandar dos veces no duplica;
-- lo que ya salió a cocina no se cambia;
-- no se cobra lo que no salió a cocina, ni con efectivo que no alcanza;
-- la factura pide RUC y razón social;
-- partir la cuenta no pierde céntimos;
-- una mesa con pedido no se puede quitar;
-- el día suma lo mismo que las ventas.
+`npm test` corre 20 pruebas de las reglas y de los pasos (dos cajas cobrando la misma mesa, pasos que llegan desordenados, deshacer sin tocar lo de los demás).
 
 ## Lo que falta para que sea ILLAK de verdad
 
-- Guardar en el servidor de ILLAK (hoy todo vive en el navegador) y que mozo, cocina y caja se vean entre aparatos.
-- Emitir la boleta o factura real por el mismo camino que ILLAK ya usa con SUNAT.
-- El IGV de restaurantes: está pendiente de decidir y por eso la demo muestra solo totales.
-- Imprimir la comanda y la precuenta en la ticketera.
+- Usuarios con clave para cada perfil y los datos en el servidor de ILLAK.
+- Emitir la boleta o factura real por el camino que ILLAK ya usa con SUNAT.
+- El IGV de restaurantes: está pendiente de decidir; la demo muestra solo totales.
 - Descontar insumos del inventario (receta por plato).
